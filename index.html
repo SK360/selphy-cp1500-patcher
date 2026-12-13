@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SELPHY CP1500 patcher</title>
+<style>
+:root{color-scheme:light dark;--bg:#fafafa;--card:#fff;--ink:#262d38;--mute:#5b6678;--line:#d9dee6;--acc:#b9470f;--on:#fff;--ok:#1c7a46;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e8ebf0;--mute:#a3adbd;--line:#353c48;--acc:#f58a4b;--on:#1a1208;--ok:#6fd39b;--bad:#ff9b92}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:32px 0 8px}
+p{margin:0 0 12px}.mute{color:var(--mute)}a{color:var(--acc)}
+fieldset{border:0;padding:0;margin:24px 0 16px}legend{font-weight:600;margin-bottom:8px;padding:0}
+label.opt{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--acc)}
+label.opt input{margin-top:5px;accent-color:var(--acc)}label.opt span{display:block}
+#drop{display:block;text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:32px 16px;cursor:pointer}
+#drop.over,#drop:focus-within{border-color:var(--acc)}
+#drop input{position:absolute;opacity:0;width:1px;height:1px}
+#drop b{color:var(--acc)}
+#msg{margin:16px 0;min-height:1.5em;overflow-wrap:anywhere}#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+#save{display:inline-block;background:var(--acc);color:var(--on);font-weight:600;text-decoration:none;border-radius:10px;padding:12px 20px}#save[hidden]{display:none}
+code{font:14px/1.4 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>SELPHY CP1500 patcher</h1>
+<p>Makes unofficial changes to the firmware of the Canon SELPHY CP1500 photo printer.</p>
+<p>You need Canon's own firmware 1.0.8.0 file, from their <a href="https://canon.jp/support/software/os/select/cdc/CP1500-v1080-mac">macOS</a> or <a href="https://canon.jp/support/software/os/select/cdc/CP1500-v1080-win">Windows</a> download page (in Japanese). This page doesn't include it.</p>
+<p class="mute">Your file stays on this device. Nothing is uploaded.</p>
+
+<fieldset id="list">
+<legend>What do you want to make?</legend>
+</fieldset>
+
+<label id="drop"><input type="file" id="file"><b>Choose Canon's CP1500_1080.cnn</b><br><span class="mute">or drop it here</span></label>
+<p id="msg" role="status"></p>
+<a id="save" hidden>Save</a>
+
+<h2>Before you flash</h2>
+<p>Changing firmware can permanently break your printer. These patches aren't made or supported by Canon. Canon's download terms don't allow modifying the firmware, so read them and decide for yourself.</p>
+<p>Then follow the <a href="https://github.com/SK360/selphy-cp1500-patcher#readme">full instructions</a>. They cover the risks, how to flash, and how to undo it.</p>
+<p class="mute">Not affiliated with or endorsed by Canon.</p>
+</main>
+<!-- The one list of patches. patch.py reads it from here too. Edits are [offset, bytes expected there, bytes to write]. -->
+<script type="application/json" id="patches">
+{
+  "source": {
+    "name": "CP1500_1080.cnn",
+    "sha256": "ce7991de9f81d358c0ceffdf1abe6ca2d6087dd9037448c9889ddeb3721e8c38"
+  },
+  "patches": [
+    {
+      "id": "filter",
+      "title": "Filter for app prints",
+      "about": "Prints from the SELPHY Photo Layout app use the Filter set on the printer, the way SD card prints do.",
+      "output": "CP1500_1081.cnn",
+      "version": "1.41",
+      "sha256": "b9097692fc6ede6a904cafd8e1a3c014982963e6eaad04a2803396a99d50a6d5",
+      "edits": [
+        ["0x0A0020", "b7a5c705", "136b3db0"],
+        ["0x0DBB3C", "873e5e1e873a2d1a3d00b701f4781e9ea48783ea", "d6003ae3a5e76f10e869246affe5e3c3f4541fe0"],
+        ["0x4B2D83", "5668a72c", "4a204fcd"],
+        ["0x6077D6", "28", "29"]
+      ]
+    },
+    {
+      "id": "undo",
+      "title": "Back to Canon's firmware",
+      "about": "Removes the patch. This is Canon's 1.0.8.0 with a higher version number, so the printer will accept it. After this, the printer won't take the current patch again.",
+      "output": "CP1500_1082.cnn",
+      "version": "1.42",
+      "sha256": "4d5fd04f483980714149b43196df45154ca872e46eed9da32d3e645ab4073dd2",
+      "edits": [
+        ["0x0A0022", "c7", "c5"],
+        ["0x6077D6", "28", "2a"]
+      ]
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+function sha256(bytes) {   // written out so the page also works when opened straight from disk
+  const K = [], H = [];
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (H.length < 8) H.push((Math.sqrt(n) % 1) * 2 ** 32 | 0);
+    K.push((Math.cbrt(n) % 1) * 2 ** 32 | 0);
+  }
+  const len = bytes.length, total = Math.ceil((len + 9) / 64) * 64, buf = new Uint8Array(total), view = new DataView(buf.buffer), w = new Int32Array(64);
+  buf.set(bytes); buf[len] = 0x80;
+  view.setUint32(total - 8, Math.floor(len / 2 ** 29)); view.setUint32(total - 4, (len * 8) >>> 0);
+  const r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let p = 0; p < total; p += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getInt32(p + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], b = w[i - 2];
+      w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10))) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+function applyPatch(source, patch, sourceSha) {
+  if (sha256(source) !== sourceSha) throw new Error("This isn't the Canon 1.0.8.0 file this was made for. Nothing was changed.");
+  const out = source.slice(), hex = s => s.match(/../g).map(x => parseInt(x, 16));
+  for (const [at, before, after] of patch.edits) {
+    const offset = parseInt(at, 16), o = hex(before), n = hex(after);
+    if (o.length !== n.length || o.some((v, i) => out[offset + i] !== v)) throw new Error("Unexpected data in the file. Nothing was changed.");
+    out.set(n, offset);
+  }
+  if (sha256(out) !== patch.sha256) throw new Error("The result failed its final check, so it wasn't saved.");
+  return out;
+}
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id), msg = $("msg"), save = $("save"), drop = $("drop"), input = $("file");
+  const DATA = JSON.parse($("patches").textContent);
+  DATA.patches.forEach((p, i) => {
+    const label = document.createElement("label"), radio = document.createElement("input"), text = document.createElement("span");
+    label.className = "opt"; radio.type = "radio"; radio.name = "kind"; radio.value = p.id; radio.checked = i === 0;
+    const title = document.createElement("b"); title.textContent = p.title;
+    const about = document.createElement("span"); about.className = "mute"; about.textContent = p.about;
+    const file = document.createElement("span"); file.className = "mute"; file.append("Saves ");
+    file.append(Object.assign(document.createElement("code"), { textContent: p.output }));
+    text.append(title, about, file); label.append(radio, text); $("list").append(label);
+  });
+  let current = null, url = null, turn = 0;
+  const say = (text, kind) => { msg.textContent = text; msg.className = kind || ""; };
+  async function run() {
+    const mine = ++turn;
+    save.hidden = true; if (url) { URL.revokeObjectURL(url); url = null; }
+    if (!current) return;
+    const id = document.querySelector("input[name=kind]:checked").value, patch = DATA.patches.find(p => p.id === id);
+    say("Checking " + current.name + "…");
+    try {
+      if (current.size > 5e7) throw new Error("That file is too big to be the CP1500 firmware.");
+      const bytes = new Uint8Array(await current.arrayBuffer());
+      await new Promise(r => setTimeout(r, 30));
+      if (mine !== turn) return;
+      const out = applyPatch(bytes, patch, DATA.source.sha256);
+      url = URL.createObjectURL(new Blob([out], { type: "application/octet-stream" }));
+      save.href = url; save.download = patch.output; save.textContent = "Save " + patch.output; save.hidden = false;
+      say("Done. The new file passed its check.", "ok");
+    } catch (e) { if (mine === turn) say(e.message, "bad"); }
+  }
+  input.addEventListener("change", () => { if (input.files[0]) { current = input.files[0]; input.value = ""; run(); } });
+  document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", run));
+  addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  addEventListener("dragleave", () => drop.classList.remove("over"));
+  addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) { current = e.dataTransfer.files[0]; run(); } });
+}
+</script>
+</body>
+</html>

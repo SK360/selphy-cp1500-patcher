@@ -1,0 +1,8 @@
+# Never commit Canon's firmware, patched or not
+*.cnn
+*.CNN
+*.rbn
+*.zip
+*.dmg
+__pycache__/
+.DS_Store
