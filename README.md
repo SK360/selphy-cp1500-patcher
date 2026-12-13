@@ -37,9 +37,11 @@ Use the app or Canon's website. Then print something from Photo Layout. **If any
 
 ## 2. Get Canon's firmware file
 
-Download firmware 1.0.8.0 for the CP1500 from Canon: [macOS](https://canon.jp/support/software/os/select/cdc/CP1500-v1080-mac) or [Windows](https://canon.jp/support/software/os/select/cdc/CP1500-v1080-win) (pages in Japanese). Open the download and find `CP1500_1080.cnn`.
+1. Open [Canon USA's CP1500 support page](https://www.usa.canon.com/support/p/selphy-cp1500) and go to **Firmware**. Outside the US, use Canon's support site for your region.
+2. Download **SELPHY CP1500 Firmware Update, Version 1.0.8.0** for Windows or macOS.
+3. Open the download and find `CP1500_1080.cnn`.
 
-The patch was made from the macOS download. The Windows one should contain the same file, but that hasn't been checked. The tool refuses any file that isn't an exact match.
+The patch was made from a macOS download. The Windows one should contain the same file, but that hasn't been checked. The tool refuses any file that isn't an exact match.
 
 ## 3. Make the patched file
 
