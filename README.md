@@ -131,6 +131,18 @@ All patches live in one list near the bottom of [`index.html`](index.html), and 
 
 Open an issue with your printer's firmware version, the app and phone you used, and what the printer showed. **Please don't attach firmware files,** original or patched.
 
+## Special thanks
+
+To the mods of r/canon, who banned me for sharing this because it was "advertising and self promotion." You caught me. Here's the whole scheme:
+
+1. Give away a free, open source tool.
+2. Show no ads, collect no data and ask for no money.
+3. Make people find their own firmware file.
+4. Warn everyone in bold that it could kill their printer.
+5. Profit???
+
+Thank you for protecting the Canon community from a Canon printer working slightly better.
+
 ## License
 
 The tool and documentation are under the [MIT License](LICENSE). That doesn't cover Canon's firmware, which belongs to Canon.
