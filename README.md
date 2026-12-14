@@ -133,15 +133,9 @@ Open an issue with your printer's firmware version, the app and phone you used, 
 
 ## Special thanks
 
-To the mods of r/canon, who banned me for sharing this because it was "advertising and self promotion." You caught me. Here's the whole scheme:
+To the mods of r/canon, who banned me for posting this because it was "advertising and self promotion." They're right, of course. Nothing says marketing campaign like a free tool with no ads, for a printer I don't sell, that opens with a warning that it might kill your printer.
 
-1. Give away a free, open source tool.
-2. Show no ads, collect no data and ask for no money.
-3. Make people find their own firmware file.
-4. Warn everyone in bold that it could kill their printer.
-5. Profit???
-
-Thank you for protecting the Canon community from a Canon printer working slightly better.
+Thank you for keeping the Canon community safe from people who like their Canon printers.
 
 ## License
 
